@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geo-fence Alert Service</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f9f9f9;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    pre {
+      background: #eee;
+      padding: 10px;
+      border-radius: 4px;
+      overflow-x: auto;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Geo-fence Alert Service</h1>
+
+<form id="locationForm">
+  <label for="device_id">Device ID</label>
+  <input type="text" id="device_id" placeholder="e.g., tractor-104" required>
+
+  <label for="lat">Latitude</label>
+  <input type="number" step="any" id="lat" placeholder="e.g., 41.3000" required>
+
+  <label for="lon">Longitude</label>
+  <input type="number" step="any" id="lon" placeholder="e.g., 69.2400" required>
+
+  <button type="submit">Check Location</button>
+</form>
+
+<pre id="result">Response will appear here...</pre>
+
+<script>
+  const form = document.getElementById("locationForm");
+  const result = document.getElementById("result");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const payload = {
+      device_id: document.getElementById("device_id").value.trim(),
+      lat: parseFloat(document.getElementById("lat").value),
+      lon: parseFloat(document.getElementById("lon").value)
+    };
+
+    try {
+      const response = await fetch("/location-check", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+      result.textContent = JSON.stringify(data, null, 2);
+
+    } catch (err) {
+      result.textContent = "Error: " + err.message;
+    }
+  });
+</script>
+
+</body>
+</html>

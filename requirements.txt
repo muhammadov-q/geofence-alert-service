@@ -1,0 +1,6 @@
+Flask==3.0.3
+SQLAlchemy>=2.0.34
+psycopg[binary]==3.2.9
+redis==4.6.0
+python-dotenv==1.0.0
+geoalchemy2==0.13.3

@@ -1,0 +1,58 @@
+Tractor starts inside the field
+Request:
+curl -X POST http://localhost:8000/location-check \
+  -H "Content-Type: application/json" \
+  -d '{"device_id":"tractor-104","lat":41.3000,"lon":69.2405}'
+
+Response:
+{
+  "device_id": "tractor-104",
+  "state": "in",
+  "prev_state": null,
+  "published": false,
+  "event": null
+}
+
+Tractor Moves out of the field
+Request:
+curl -X POST http://localhost:8000/location-check \
+  -H "Content-Type: application/json" \
+  -d '{"device_id":"tractor-104","lat":41.3500,"lon":69.2800}'
+
+Response:
+{
+  "device_id": "tractor-104",
+  "state": "out",
+  "prev_state": "in",
+  "published": true,
+  "event": {
+    "device_id": "tractor-104",
+    "event_type": "exit",
+    "lat": 41.35,
+    "lon": 69.28,
+    "fence": {
+      "id": 1,
+      "name": "Farm Field A",
+      "center_lat": 41.2995,
+      "center_lon": 69.2401,
+      "radius_km": 2
+    }
+  }
+}
+
+Tractor moves back into the field
+Request:
+curl -X POST http://localhost:8000/location-check \
+  -H "Content-Type: application/json" \
+  -d '{"device_id":"tractor-104","lat":41.2997,"lon":69.2402}'
+
+Response:
+{
+  "device_id": "tractor-104",
+  "state": "in",
+  "prev_state": "out",
+  "published": false,
+  "event": null
+}
+
+No event is published because the requirement is to only publish exit events.

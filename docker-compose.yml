@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+  # Database creation script
+  # Only for development purposes
+  db:
+    image: postgres:15
+    container_name: geofence-alert-service-db
+    restart: always
+    environment:
+      POSTGRES_USER: geo_user
+      POSTGRES_PASSWORD: geo_pass
+      POSTGRES_DB: geo_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./init_db.sql:/docker-entrypoint-initdb.d/init_db.sql
+
+  redis:
+    image: redis:7
+    container_name: geofence-alert-service-redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+  web:
+    build: .
+    container_name: geofence-alert-service-web
+    command: flask run --host=0.0.0.0 --port=5000
+    volumes:
+      - .:/app
+    environment:
+      FLASK_ENV: development
+      DATABASE_URL: postgresql+psycopg://geo_user:geo_pass@db:5432/geo_db
+      REDIS_URL: redis://redis:6379/0
+      REDIS_CHANNEL: geo-events
+    ports:
+      - "8000:5000"
+    depends_on:
+      - db
+      - redis
+
+volumes:
+  db_data:
